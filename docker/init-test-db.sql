@@ -1,0 +1,1 @@
+CREATE DATABASE activity_booking_test;

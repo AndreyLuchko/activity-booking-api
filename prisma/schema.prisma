@@ -1,0 +1,54 @@
+// Prisma schema: the single source of truth for the database structure.
+// `npx prisma migrate dev` turns changes here into SQL migrations.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ActivityType {
+  yacht
+  diving
+  tour
+}
+
+enum BookingStatus {
+  pending
+  confirmed
+  cancelled
+}
+
+model Activity {
+  id        Int          @id @default(autoincrement())
+  title     String
+  type      ActivityType
+  price     Decimal      @db.Decimal(10, 2)
+  capacity  Int
+  isActive  Boolean      @default(true) @map("is_active")
+  createdAt DateTime     @default(now()) @map("created_at")
+  bookings  Booking[]
+
+  @@map("activities")
+}
+
+model Booking {
+  id            Int           @id @default(autoincrement())
+  activityId    Int           @map("activity_id")
+  activity      Activity      @relation(fields: [activityId], references: [id])
+  customerName  String        @map("customer_name")
+  customerEmail String        @map("customer_email")
+  date          DateTime      @db.Date
+  seats         Int
+  status        BookingStatus @default(pending)
+  createdAt     DateTime      @default(now()) @map("created_at")
+
+  // Speeds up the capacity check: "bookings of activity X on date Y"
+  @@index([activityId, date])
+  @@map("bookings")
+}
