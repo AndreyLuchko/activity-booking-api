@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ActivitiesModule } from './activities/activities.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -9,6 +10,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
     ActivitiesModule,
+    BookingsModule,
   ],
 })
 export class AppModule {}
