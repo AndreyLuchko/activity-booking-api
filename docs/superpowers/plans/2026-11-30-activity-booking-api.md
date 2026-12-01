@@ -21,7 +21,7 @@
 - HTTP codes: 201 create, 204 delete, 404 missing, 409 capacity / inactive activity, 400 validation.
 - Swagger at `/docs`.
 - README title "Activity Booking API", subtitle "REST API for booking yachts, diving and tours — NestJS · PostgreSQL · Prisma"; README in English and honest that this is a learning project.
-- Commits are small, in English, and end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Commits are small and in English, with no `Co-Authored-By` trailer.
 - Never `git push` without the user's explicit confirmation.
 - After each task: a 2–4 sentence Ukrainian explanation of what was done and *why this way in NestJS*.
 
