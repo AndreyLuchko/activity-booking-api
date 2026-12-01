@@ -8,8 +8,8 @@ const prisma = new PrismaClient({
 
 async function main() {
   // Start from a clean state so the seed can be run many times
-  await prisma.booking.deleteMany();
-  await prisma.activity.deleteMany();
+  // and restart ids from 1, so README examples like /activities/1 always work
+  await prisma.$executeRaw`TRUNCATE bookings, activities RESTART IDENTITY CASCADE`;
 
   const [sunsetYacht, , reefDive, , cityTour] = await Promise.all([
     prisma.activity.create({

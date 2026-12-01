@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ActivitiesModule } from './activities/activities.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -7,6 +8,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     // Reads .env into ConfigService. Real environment variables win over .env.
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    ActivitiesModule,
   ],
 })
 export class AppModule {}
