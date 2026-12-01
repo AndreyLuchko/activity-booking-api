@@ -11,57 +11,37 @@ async function main() {
   // and restart ids from 1, so README examples like /activities/1 always work
   await prisma.$executeRaw`TRUNCATE bookings, activities RESTART IDENTITY CASCADE`;
 
-  const [sunsetYacht, , reefDive, , cityTour] = await Promise.all([
-    prisma.activity.create({
-      data: {
-        title: 'Sunset yacht cruise',
-        type: 'yacht',
-        price: '120.00',
-        capacity: 10,
-      },
-    }),
-    prisma.activity.create({
-      data: {
-        title: 'Private yacht day',
-        type: 'yacht',
-        price: '950.00',
-        capacity: 6,
-      },
-    }),
-    prisma.activity.create({
-      data: {
-        title: 'Coral reef dive',
-        type: 'diving',
-        price: '85.50',
-        capacity: 8,
-      },
-    }),
-    prisma.activity.create({
-      data: {
-        title: 'Night dive',
-        type: 'diving',
-        price: '110.00',
-        capacity: 4,
-        isActive: false,
-      },
-    }),
-    prisma.activity.create({
-      data: {
-        title: 'Old town walking tour',
-        type: 'tour',
-        price: '25.00',
-        capacity: 20,
-      },
-    }),
-    prisma.activity.create({
-      data: {
-        title: 'Wine country tour',
-        type: 'tour',
-        price: '70.00',
-        capacity: 12,
-      },
-    }),
-  ]);
+  // Insert one by one (not Promise.all): parallel inserts get their ids in random
+  // order, and the README examples rely on fixed ids (1 = Sunset yacht, 4 = Night dive)
+  const activityData = [
+    {
+      title: 'Sunset yacht cruise',
+      type: 'yacht',
+      price: '120.00',
+      capacity: 10,
+    },
+    { title: 'Private yacht day', type: 'yacht', price: '950.00', capacity: 6 },
+    { title: 'Coral reef dive', type: 'diving', price: '85.50', capacity: 8 },
+    {
+      title: 'Night dive',
+      type: 'diving',
+      price: '110.00',
+      capacity: 4,
+      isActive: false,
+    },
+    {
+      title: 'Old town walking tour',
+      type: 'tour',
+      price: '25.00',
+      capacity: 20,
+    },
+    { title: 'Wine country tour', type: 'tour', price: '70.00', capacity: 12 },
+  ] as const;
+  const created = [];
+  for (const data of activityData) {
+    created.push(await prisma.activity.create({ data }));
+  }
+  const [sunsetYacht, , reefDive, , cityTour] = created;
 
   const date = new Date('2026-12-15');
   await prisma.booking.createMany({
