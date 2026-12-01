@@ -137,4 +137,45 @@ describe('Bookings (e2e)', () => {
       201, 409,
     ]);
   });
+
+  it('report counts only confirmed bookings', async () => {
+    const other = await prisma.activity.create({
+      data: { title: 'Reef dive', type: 'diving', price: '80.00', capacity: 6 },
+    });
+    const base = {
+      activityId,
+      customerName: 'Olena Koval',
+      customerEmail: 'olena@example.com',
+      date: new Date('2026-12-15'),
+    };
+    await prisma.booking.createMany({
+      data: [
+        { ...base, seats: 2, status: 'confirmed' },
+        { ...base, seats: 1, status: 'pending' },
+        { ...base, seats: 1, status: 'cancelled' },
+      ],
+    });
+
+    const res = await request(app.getHttpServer())
+      .get('/reports/activities')
+      .expect(200);
+
+    // Ordered by revenue DESC, then activityId
+    expect(res.body).toEqual([
+      {
+        activityId,
+        title: 'Sunset yacht cruise',
+        type: 'yacht',
+        confirmedBookings: 1,
+        revenue: '200.00',
+      },
+      {
+        activityId: other.id,
+        title: 'Reef dive',
+        type: 'diving',
+        confirmedBookings: 0,
+        revenue: '0.00',
+      },
+    ]);
+  });
 });
