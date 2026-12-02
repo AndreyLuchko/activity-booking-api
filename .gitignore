@@ -33,3 +33,6 @@ pgdata/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Prisma generated client (run `npx prisma generate`)
+src/generated/
